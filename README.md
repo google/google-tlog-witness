@@ -11,6 +11,8 @@ witness interactions. It contains:
   [tlog-policy format](https://c2sp.org/tlog-policy).
 - **tlog-policy files**: Generated policy files consumed by log operators and
   verifiers.
+- **mTLS root certificates**: Private CA trust anchor(s) in `mtls/roots.pem` for
+  authenticating Google's `add-checkpoint` requests via mTLS.
 
 The programme's landing page — including the published log list — is at
 **[witnessplz.transparency.goog](https://witnessplz.transparency.goog/)**. It is
@@ -85,6 +87,25 @@ The rules enforced by `//witnesses:witnesses_test` are:
 - `log` and `quorum` lines are not permitted in witness files — those are
   policy-assembly decisions made by the callers of `tlog_log_policy()` and
   `tlog_verifier_policy()`.
+
+### mTLS client authentication
+
+Google's `add-checkpoint` requests present mTLS client certificates chaining to
+the private CA root bundle checked in at `mtls/roots.pem` and served over HTTPS
+at:
+
+```
+https://witnessplz.transparency.goog/mtls/roots.pem
+https://raw.githubusercontent.com/google/google-tlog-witness/main/mtls/roots.pem
+```
+
+Certificates in the chain use ECDSA P-384 with SHA-384
+(`ecdsa_secp384r1_sha384`). Leaf certificates are short-lived (~90 days) and
+rotated automatically; certificate subjects and SANs are informational only,
+with no stability guarantee. Witnesses using mTLS authentication should configure
+`mtls/roots.pem` as their client-certificate trust anchor (accepting future
+intermediates and any additional roots published alongside the existing root
+during rotations).
 
 ## For tlog-policy consumers
 

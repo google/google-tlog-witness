@@ -63,6 +63,10 @@ limitations under the License.
           <strong>tlog-policy files</strong> &mdash; generated policy files
           consumed by log operators and verifiers.
         </li>
+        <li>
+          <strong>mTLS root certificates</strong> &mdash; private CA trust
+          anchors for authenticating Google's witness cosigning requests.
+        </li>
       </ul>
     </section>
 
@@ -113,6 +117,26 @@ limitations under the License.
     </section>
 
     <section>
+      <h2>mTLS client authentication</h2>
+      <p>
+        Google's <code>add-checkpoint</code> requests present mTLS client
+        certificates chaining to the private CA root(s) published at:<br>
+        <code><a href="mtls/roots.pem">mtls/roots.pem</a></code>
+      </p>
+      <p>
+        Certificates use ECDSA P-384 with SHA-384
+        (<code>ecdsa_secp384r1_sha384</code>). Client certificates are
+        short-lived (~90 days) and their subjects/SANs are informational only;
+        witnesses should authorise solely on a valid chain to a root in this
+        bundle.
+      </p>
+      <details>
+        <summary>Preview mTLS root certificate(s)</summary>
+        <pre id="mtls-roots-preview">Loading…</pre>
+      </details>
+    </section>
+
+    <section>
       <h2>Getting involved</h2>
       <p>
         Witness operators join this programme by agreement with Google, rather
@@ -143,6 +167,10 @@ limitations under the License.
       .then(r => r.text())
       .then(t => { document.getElementById('log-list-preview').textContent = t; })
       .catch(() => { document.getElementById('log-list-preview').textContent = 'Failed to load.'; });
+    fetch('mtls/roots.pem')
+      .then(r => r.text())
+      .then(t => { document.getElementById('mtls-roots-preview').textContent = t; })
+      .catch(() => { document.getElementById('mtls-roots-preview').textContent = 'Failed to load.'; });
   </script>
 </body>
 </html>
